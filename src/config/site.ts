@@ -51,9 +51,9 @@ export const site = {
   // The site goes live the day pre-booking opens, so "starting soon" is never shown: only "now open" or "open"
   launchStatus: (remote.settings?.launch_status === 'open' ? 'open' : 'prebooking-open') as LaunchStatus,
 
-  // ⚠️ TODO — production domain. Used for canonical URLs and OG tags.
+  // ✅ VERIFIED — production domain. Used for canonical URLs and OG tags.
   //    Keep in sync with SITE_URL in astro.config.mjs (sitemap + robots.txt).
-  url: 'https://phoenixgymvita.netlify.app', // temporary Netlify address; switch to the real domain once bought
+  url: 'https://phoenixgymvita.com',
 
   location: {
     // ✅ VERIFIED

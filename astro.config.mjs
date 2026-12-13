@@ -5,8 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 
 // ⚠️ Keep in sync with `site.url` in src/config/site.ts (used for canonical URLs + sitemap)
-// Temporary Netlify address; switch to the real domain (e.g. https://www.phoenixgymvita.in) once bought
-const SITE_URL = 'https://phoenixgymvita.netlify.app'
+const SITE_URL = 'https://phoenixgymvita.com'
 
 // https://astro.build/config
 export default defineConfig({
