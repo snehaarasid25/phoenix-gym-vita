@@ -2,3 +2,11 @@
 [build]
   command = "npm run build"
   publish = "dist"
+
+# Send the free Netlify address to the real domain (path kept; the browser keeps any #… part, e.g. reset links).
+# Only this exact host matches, so deploy previews (deploy-preview-N--phoenixgymvita.netlify.app) still work.
+[[redirects]]
+  from = "https://phoenixgymvita.netlify.app/*"
+  to = "https://phoenixgymvita.com/:splat"
+  status = 301
+  force = true
