@@ -180,7 +180,14 @@ function Login({ expiredLink }: { expiredLink?: boolean }) {
     setBusy(true)
     setMsg(null)
     const { error } = await supabase!.auth.signInWithPassword({ email: email.trim(), password })
-    if (error) setMsg('Email or password is incorrect.')
+    if (error)
+      setMsg(
+        error.code === 'invalid_credentials'
+          ? 'Email or password is incorrect.'
+          : error.code === 'email_not_confirmed'
+            ? 'This email hasn’t been confirmed yet. Confirm it in Supabase (Authentication → Users), then sign in.'
+            : `Couldn’t sign in: ${error.message}`,
+      )
     setBusy(false)
   }
   const onReset = async () => {
