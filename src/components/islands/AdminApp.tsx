@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { ArrowClockwise, CaretDown, Check, DownloadSimple, MagnifyingGlass, Phone, SignOut, Trash, WhatsappLogo, X } from '@phosphor-icons/react'
-import { field, supabase } from './admin/client'
+import { field, openedFromResetLink, supabase } from './admin/client'
 import { EventsEditor, OffersEditor, PlansEditor, ReviewsEditor, RulesEditor, SafetyEditor, SettingsEditor } from './admin/ContentEditors'
 import { PhotosEditor } from './admin/PhotosEditor'
 import { cn } from '../../utils/cn'
@@ -92,6 +92,8 @@ export default function AdminApp() {
   const [session, setSession] = useState<Session | null>(null)
   const [ready, setReady] = useState(!supabase) // nothing to wait for when Supabase isn't configured
   // Admin check is remembered per user id, so it resets automatically on sign-out / account switch
+  // Opened from the reset email: ask for a new password before showing the dashboard
+  const [recovering, setRecovering] = useState(openedFromResetLink)
   const [adminCheck, setAdminCheck] = useState<{ uid: string; ok: boolean } | null>(null)
   const uid = session?.user.id
   const isAdmin = uid && adminCheck?.uid === uid ? adminCheck.ok : null
@@ -102,7 +104,11 @@ export default function AdminApp() {
       setSession(data.session)
       setReady(true)
     })
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((e, s) => {
+      setSession(s)
+      if (e === 'PASSWORD_RECOVERY') setRecovering(true)
+      if (e === 'SIGNED_OUT') setRecovering(false)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -123,7 +129,8 @@ export default function AdminApp() {
       </Shell>
     )
   if (!ready) return <Shell />
-  if (!session) return <Login />
+  if (!session) return <Login expiredLink={recovering} />
+  if (recovering) return <NewPassword onDone={() => setRecovering(false)} />
   if (isAdmin === null) return <Shell />
   if (!isAdmin)
     return (
@@ -160,11 +167,13 @@ function Card({ children, className }: { children: React.ReactNode; className?: 
 }
 
 /* ── Login (+ password reset) ────────────────────────────────────────── */
-function Login() {
+function Login({ expiredLink }: { expiredLink?: boolean }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
+  const [msg, setMsg] = useState<string | null>(
+    expiredLink ? 'That reset link has expired or was already used. Enter your email and tap “Forgot password?” for a new one.' : null,
+  )
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -175,9 +184,18 @@ function Login() {
     setBusy(false)
   }
   const onReset = async () => {
-    if (!email.trim()) return setMsg('Enter your email first, then tap “Forgot password”.')
-    await supabase!.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/admin` })
-    setMsg('If that email has access, a reset link is on its way.')
+    if (!email.trim()) return setMsg('Enter your email first, then tap “Forgot password?”.')
+    setBusy(true)
+    setMsg(null)
+    const { error } = await supabase!.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/admin` })
+    setBusy(false)
+    if (!error) return setMsg('If that email has access, a reset link is on its way. Check your inbox (and spam), then open the link on this device or any other.')
+    const m = error.message.toLowerCase()
+    setMsg(
+      error.status === 429 || m.includes('rate limit') || m.includes('security purposes')
+        ? 'Too many reset emails were sent recently. Please wait a while (up to an hour) and try again.'
+        : `Couldn’t send the reset email: ${error.message}`,
+    )
   }
 
   return (
@@ -192,10 +210,50 @@ function Login() {
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
-        <button type="button" onClick={onReset} className="mt-4 text-sm text-ash-400 underline underline-offset-4 hover:text-bone">
+        <button type="button" onClick={onReset} disabled={busy} className="mt-4 text-sm text-ash-400 underline underline-offset-4 hover:text-bone disabled:opacity-60">
           Forgot password?
         </button>
         {msg && <p className="mt-4 text-sm text-brand-300" aria-live="polite">{msg}</p>}
+      </Card>
+    </Shell>
+  )
+}
+
+/* ── New password (after opening the reset email link) ─────────────────── */
+function NewPassword({ onDone }: { onDone: () => void }) {
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+
+  const onSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (password.length < 8) return setMsg('Use at least 8 characters.')
+    if (password !== confirm) return setMsg('The two passwords don’t match.')
+    setBusy(true)
+    setMsg(null)
+    const { error } = await supabase!.auth.updateUser({ password })
+    setBusy(false)
+    if (error) return setMsg(error.message.toLowerCase().includes('different') ? 'Choose a password different from your old one.' : `Couldn’t save: ${error.message}`)
+    onDone()
+  }
+
+  return (
+    <Shell>
+      <Card className="mx-auto w-full max-w-md">
+        <h1 className="font-display text-4xl leading-none uppercase">New password</h1>
+        <p className="mt-2 text-sm text-ash-400">Choose a new password for the admin panel.</p>
+        <form onSubmit={onSubmit} className="mt-6 space-y-3">
+          <input type="password" required minLength={8} autoComplete="new-password" placeholder="New password (8+ characters)" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
+          <input type="password" required autoComplete="new-password" placeholder="Type it again" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={field} />
+          <button type="submit" disabled={busy} className="btn-primary h-12 w-full rounded-full font-mono text-xs font-semibold tracking-[0.16em] uppercase disabled:opacity-60">
+            {busy ? 'Saving…' : 'Save new password'}
+          </button>
+        </form>
+        {msg && <p className="mt-4 text-sm text-brand-300" aria-live="polite">{msg}</p>}
+        <button type="button" onClick={() => supabase!.auth.signOut()} className="mt-4 text-sm text-ash-400 underline underline-offset-4 hover:text-bone">
+          Cancel and sign out
+        </button>
       </Card>
     </Shell>
   )

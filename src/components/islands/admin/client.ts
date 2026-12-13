@@ -1,6 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
 import { SUPABASE_ANON_KEY, SUPABASE_URL, supabaseEnabled } from '../../../utils/supabase'
 
+/**
+ * Opened from a "reset password" email? Read before the client starts: it handles the link and clears it from the
+ * address bar (firing PASSWORD_RECOVERY) before the admin screen is listening.
+ */
+export const openedFromResetLink = typeof window !== 'undefined' && /(^|[#&?])type=recovery(&|$)/.test(window.location.hash + window.location.search)
+
 /** Admin-only Supabase client (auth + data). Loaded only on /admin. */
 export const supabase = supabaseEnabled ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null
 
