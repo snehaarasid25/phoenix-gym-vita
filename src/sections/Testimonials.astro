@@ -34,7 +34,7 @@ const parts = (quote: string, hl?: string) => {
       }
     />
 
-    <!-- Sample reviews are always labelled "Sample — not a real review", on the live site too (never presented as real).
+    <!-- Sample reviews are always labelled "Sample, not a real review", on the live site too (never presented as real).
          One review: a single, wider centred card. Two or more: a swipeable row (1 card on phones, ~1.5 on tablets,
          3 on desktop) with gold dots + arrows, so the section stays compact however many reviews come in. -->
     {visible.length > 0 ? (
@@ -72,7 +72,7 @@ const parts = (quote: string, hl?: string) => {
               {t.isSample ? (
                 <span class="inline-flex items-center gap-1.5 rounded-full border border-dashed border-bone/25 px-3 py-1 font-mono text-[0.62rem] font-semibold tracking-[0.16em] text-ash-300 uppercase">
                   <span class="size-1.5 rounded-full bg-ash-400" aria-hidden="true"></span>
-                  Sample — not a real review
+                  Sample, not a real review
                 </span>
               ) : (
                 <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-500/35 bg-brand-500/10 px-3 py-1 font-mono text-[0.62rem] font-semibold tracking-[0.16em] text-brand-300 uppercase">

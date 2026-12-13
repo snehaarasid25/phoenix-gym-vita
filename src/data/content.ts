@@ -6,7 +6,7 @@ import { remote } from './remote'
 export const pillars: Pillar[] = [
   {
     title: 'Room to train big',
-    description: `${site.claim ? 'Billed as the biggest gym in Vita, with space' : 'Space'} for heavy lifting, conditioning and HYROX training without waiting around.`,
+    description: `${site.claim ? '5,000 sq. ft. of training floor with space' : 'Space'} for heavy lifting, CrossFit and HYROX conditioning without waiting around.`,
   },
   {
     title: 'Recovery is built in',
@@ -48,21 +48,21 @@ const builtInTestimonials: Testimonial[] = [
     id: 's1',
     quote: 'Sample review: the energy on the floor keeps you coming back. You walk in tired and leave fired up.',
     name: 'Sample Member',
-    detail: 'Placeholder — replace with real review',
+    detail: 'Placeholder: replace with real review',
     isSample: true,
   },
   {
     id: 's2',
     quote: 'Sample review: I finally have a routine that sticks. The focus on form made all the difference for me.',
     name: 'Sample Member',
-    detail: 'Placeholder — replace with real review',
+    detail: 'Placeholder: replace with real review',
     isSample: true,
   },
   {
     id: 's3',
     quote: 'Sample review: serious atmosphere, clean equipment and people who actually train. Exactly what Vita needed.',
     name: 'Sample Member',
-    detail: 'Placeholder — replace with real review',
+    detail: 'Placeholder: replace with real review',
     isSample: true,
   },
 ]

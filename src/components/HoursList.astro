@@ -1,0 +1,58 @@
+---
+import type { OpeningHours } from '../types'
+
+/**
+ * Opening hours, grouped so long admin-entered rows read cleanly:
+ *  "Mon – Sat (Morning)" + "Mon – Sat (Evening)"  → group "Mon – Sat" with rows Morning / Evening
+ *  "Steam bath — Men" + "Steam bath — Women"      → group "Steam bath" with rows Men / Women
+ *  "Yoga batch", "Meditation batch", …            → group "Batches" with rows Yoga / Meditation / …
+ * A value like "Wed & Thu · 7–10 AM, 6–9 PM" is shown on two lines at the "·".
+ */
+interface Props {
+  hours: OpeningHours[]
+  class?: string
+}
+const { hours, class: className } = Astro.props
+
+function split(days: string): { group: string | null; label: string } {
+  const paren = days.match(/^(.+?)\s*\(([^)]+)\)$/)
+  if (paren) return { group: paren[1].trim(), label: paren[2].trim() }
+  const dash = days.split(/\s+—\s+/)
+  if (dash.length === 2) return { group: dash[0].trim(), label: dash[1].trim() }
+  const batch = days.match(/^(.+?)\s+batch$/i)
+  if (batch) return { group: 'Batches', label: batch[1].trim() }
+  return { group: null, label: days }
+}
+
+type Group = { title: string | null; rows: { label: string; value: string[] }[] }
+const groups: Group[] = []
+for (const h of hours) {
+  const { group, label } = split(h.days)
+  const row = { label, value: h.hours.split(/\s+·\s+/) }
+  const last = groups.at(-1)
+  if (group && last?.title === group) last.rows.push(row)
+  else groups.push({ title: group, rows: [row] })
+}
+---
+
+<div class:list={['divide-y divide-bone/8', className]}>
+  {groups.map((g) => (
+    <div class="py-3.5 first:pt-0 last:pb-0">
+      {g.title && (
+        <p class="mb-2 font-mono text-[0.65rem] font-semibold tracking-[0.16em] text-brand-300 uppercase">{g.title}</p>
+      )}
+      <dl class="space-y-1.5">
+        {g.rows.map((r) => (
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-ash-300">{r.label}</dt>
+            <dd class="text-right text-bone tabular-nums">
+              {r.value.map((line, i) => (
+                <span class:list={['block whitespace-nowrap', i === 0 && r.value.length > 1 && 'text-xs text-ash-400']}>{line}</span>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  ))}
+</div>

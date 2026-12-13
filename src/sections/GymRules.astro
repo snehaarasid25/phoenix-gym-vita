@@ -1,0 +1,36 @@
+---
+/** House rules — brochure "Gym Rules" block. Owner-editable via /admin → Rules. */
+import * as PhosphorIcons from '@phosphor-icons/react'
+import { rules } from '../data/rules'
+import SectionHeader from '../components/SectionHeader.astro'
+
+const Fallback = PhosphorIcons.Info
+const iconOf = (name: string | null) => (name && (PhosphorIcons as Record<string, unknown>)[name]) || Fallback
+---
+
+{rules.length > 0 && (
+  <section id="house-rules" aria-labelledby="rules-title" class="section-y relative overflow-clip bg-ash-950">
+    <div class="gold-rule absolute inset-x-0 top-0" aria-hidden="true" />
+    <div class="container-x relative">
+      <SectionHeader
+        id="rules-title"
+        eyebrow="House rules"
+        lines={['Train hard,', { text: 'train respectful.', class: 'text-brand-gradient' }]}
+        intro="A few ground rules that keep the floor safe, clean and welcoming for everyone."
+      />
+      <ul class="mt-12 grid gap-3 sm:mt-14 sm:grid-cols-2">
+        {rules.map((r) => {
+          const Icon = iconOf(r.icon)
+          return (
+            <li class="reveal flex items-start gap-3 rounded-xl border border-bone/10 bg-bone/[0.03] px-4 py-3.5 sm:px-5">
+              <span class="grid size-9 shrink-0 place-items-center rounded-full bg-brand-500/15 text-brand-300">
+                <Icon weight="duotone" size={18} />
+              </span>
+              <span class="pt-1 text-sm leading-relaxed text-bone">{r.text}</span>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  </section>
+)}

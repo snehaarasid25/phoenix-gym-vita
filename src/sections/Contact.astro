@@ -2,12 +2,12 @@
 /** Visit & contact: enquiry form island, quick actions, details, map. */
 import { Clock, InstagramLogo, MapPin, NavigationArrow, Phone, WhatsappLogo } from '@phosphor-icons/react'
 import { site } from '../config/site'
+import HoursList from '../components/HoursList.astro'
 import ButtonLink from '../components/ButtonLink.astro'
 import SectionHeader from '../components/SectionHeader.astro'
 import ContactDetail from '../components/contact/ContactDetail.astro'
 import QuickAction from '../components/contact/QuickAction.astro'
 import EnquiryForm from '../components/islands/EnquiryForm'
-import { PlaceholderBadge } from '../components/ui/PlaceholderBadge'
 import { telLink, whatsappLink } from '../utils/contact'
 
 const tel = telLink()
@@ -61,10 +61,8 @@ const cityMapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`${site
             <ContactDetail term="Location">
               <Fragment slot="icon"><MapPin className="size-5" weight="duotone" /></Fragment>
               <address class="not-italic">
-                {site.location.streetAddress ? (
+                {site.location.streetAddress && (
                   <span class="block text-bone">{site.location.streetAddress},</span>
-                ) : (
-                  <PlaceholderBadge label="Street address needed" className="mb-2" />
                 )}
                 <span class="block">
                   {site.location.city}, {site.location.district} District, {site.location.state}
@@ -78,19 +76,9 @@ const cityMapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`${site
             <ContactDetail term="Opening hours">
               <Fragment slot="icon"><Clock className="size-5" weight="duotone" /></Fragment>
               {site.hours ? (
-                <ul class="space-y-1">
-                  {site.hours.map((h) => (
-                    <li class="flex justify-between gap-6">
-                      <span>{h.days}</span>
-                      <span class="text-bone">{h.hours}</span>
-                    </li>
-                  ))}
-                </ul>
+                <HoursList hours={site.hours} class="mt-1" />
               ) : (
-                <>
-                  <span class="block">Timings to be announced. Message us for today's hours.</span>
-                  <PlaceholderBadge label="Hours needed" className="mt-2" />
-                </>
+                <span class="block">Timings to be announced. Message us for today's hours.</span>
               )}
             </ContactDetail>
             <ContactDetail term="Phone">
@@ -100,17 +88,9 @@ const cityMapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`${site
                   <a href={tel} class="text-bone underline-offset-4 hover:text-brand-300 hover:underline">
                     {site.contact.phoneDisplay ?? site.contact.phone}
                   </a>
-                  {!wa && (
-                    <div class="mt-2">
-                      <PlaceholderBadge label="WhatsApp number needed" />
-                    </div>
-                  )}
                 </>
               ) : (
-                <>
-                  <span class="block">Reach us on Instagram for now.</span>
-                  <PlaceholderBadge label="Phone / WhatsApp needed" className="mt-2" />
-                </>
+                <span class="block">Reach us on Instagram for now.</span>
               )}
             </ContactDetail>
           </dl>
@@ -131,7 +111,6 @@ const cityMapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`${site
           <div class="glass rounded-2xl px-5 py-4">
             <p class="font-display text-3xl leading-none uppercase">{site.name}</p>
             <p class="mt-1 text-sm text-ash-300">{site.location.city}, {site.location.state}</p>
-            {!site.location.mapEmbedUrl && <PlaceholderBadge label="City view — exact pin pending" className="mt-2" />}
           </div>
           <ButtonLink href={site.location.mapsUrl}>
             <Fragment slot="icon"><NavigationArrow className="size-4" weight="bold" /></Fragment>

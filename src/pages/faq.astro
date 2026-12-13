@@ -4,10 +4,12 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import { pages } from '../config/seo'
 import Faq from '../sections/Faq.astro'
 import FinalCta from '../sections/FinalCta.astro'
+import GymRules from '../sections/GymRules.astro'
 ---
 
 <BaseLayout meta={pages.faq} faqData>
   <div class="page-top" aria-hidden="true"></div>
   <Faq />
+  <GymRules />
   <FinalCta />
 </BaseLayout>

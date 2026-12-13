@@ -5,7 +5,6 @@ import { membershipNote, plans } from '../data/membership'
 import { fmtOfferDate, isLive, offerFor, offers } from '../data/offers'
 import SectionHeader from '../components/SectionHeader.astro'
 import { Button } from '../components/ui/Button'
-import { PlaceholderBadge } from '../components/ui/PlaceholderBadge'
 import { cn } from '../utils/cn'
 import { site } from '../config/site'
 import { formatINR } from '../utils/contact'
@@ -139,7 +138,6 @@ const offerAttrs = (o: { startsOn: string; endsOn: string }) => ({ 'data-offer-s
             ))}
           </ul>
 
-          {!plan.verified && <PlaceholderBadge label="Inclusions TBC" className="relative mt-6 self-start" />}
 
           <!-- Handled by scripts/site.ts: pre-fills the enquiry form and scrolls to it -->
           <Button data-enquire={`${plan.name} membership`} variant={plan.highlight ? 'primary' : 'outline'} className="relative mt-8 w-full">

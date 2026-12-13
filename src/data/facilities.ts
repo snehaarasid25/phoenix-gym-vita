@@ -13,11 +13,11 @@ import type { Program } from '../types'
 export const facilities: Program[] = [
   {
     id: 'strength',
-    title: 'Strength Floor',
-    tagline: 'Weight training · Strength & muscle',
+    title: 'Premium Strength Floor',
+    tagline: '2,500 sq. ft. · Strength & weight training',
     description:
-      'Racks, barbells, plates and dumbbells for the lifts that build real strength, with the structure to learn them properly and keep progressing.',
-    focus: ['Weight training', 'Strength & muscle', 'All levels'],
+      'A 2,500 sq. ft. premium floor of imported machines, racks, barbells, plates and dumbbells, with space to lift heavy and progress without waiting around.',
+    focus: ['2,500 sq. ft. floor', 'Strength & muscle', 'Imported machines'],
     more: {
       intro: 'The base for almost every goal: getting stronger, building muscle, losing fat or simply moving better day to day.',
       points: [
@@ -32,15 +32,15 @@ export const facilities: Program[] = [
   },
   {
     id: 'hyrox',
-    title: 'HYROX Zone',
-    tagline: 'Race-ready fitness',
+    title: 'CrossFit & HYROX Zone',
+    tagline: 'Functional training · Race-ready fitness',
     description:
-      'Train for HYROX, the global fitness race that combines running with eight functional stations: sled push and pull, rowing, burpee broad jumps, wall balls and more.',
-    focus: ['Running + stations', 'Engine & endurance', 'Race simulation'],
+      'A dedicated functional training area for CrossFit-style WODs and HYROX, the global fitness race that pairs running with eight functional stations: sled push and pull, rowing, burpee broad jumps, wall balls and more.',
+    focus: ['CrossFit WODs', 'HYROX stations', 'Engine & endurance'],
     more: {
-      intro: 'HYROX is a global indoor fitness race with the same format everywhere: 8 × 1 km runs, each followed by one functional workout station.',
+      intro: 'A dedicated functional training area for CrossFit and HYROX. HYROX is a global indoor fitness race with the same format everywhere: 8 × 1 km runs, each followed by one functional workout station.',
       points: [
-        { title: 'The 8 stations, in order', text: 'SkiErg 1,000 m · Sled push · Sled pull · Burpee broad jumps · Rowing 1,000 m · Farmers carry · Sandbag lunges · Wall balls.' },
+        { title: 'The stations, in order', text: 'SkiErg 1,000 m · Sled push · Sled pull · Burpee broad jumps · Rowing 1,000 m · Farmers carry · Sandbag lunges · Wall balls.' },
         { title: 'How you train for it', text: 'Running engine, station technique and pacing, building up to full and partial race simulations.' },
         { title: 'Race divisions', text: 'Compete solo (Open or Pro), with a partner (Doubles) or as a team of four (Relay).' },
         { title: "Who it's for", text: 'Anyone who wants a goal to train for, from first-timers aiming to finish to athletes chasing a faster time.' },
@@ -83,6 +83,24 @@ export const facilities: Program[] = [
       ],
     },
     image: images.yoga,
+    verified: true,
+  },
+  {
+    id: 'diet-corner',
+    title: 'Diet Corner',
+    tagline: 'Nutrition · Body composition',
+    description:
+      'An in-gym diet corner with sports nutrition, supplement guidance and body-composition assessments, so your plate matches the work you put in on the floor.',
+    focus: ['Diet guidance', 'Body composition', 'Sports nutrition'],
+    more: {
+      intro: 'Training is one half of the story. The diet corner helps you close the loop on nutrition, hydration and body composition.',
+      points: [
+        { title: 'Body composition check', text: 'A simple read on weight, body fat and muscle mass so your plan is built on real numbers, not guesses.' },
+        { title: 'Everyday nutrition', text: 'Practical food guidance that fits an Indian plate and your budget. No fad diets, no extreme cuts.' },
+        { title: 'Sports supplements', text: 'An on-site supplements corner with straight talk on what you need and what you don’t.' },
+      ],
+    },
+    image: images.dietCorner,
     verified: true,
   },
   {

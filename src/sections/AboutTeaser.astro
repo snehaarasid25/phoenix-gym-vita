@@ -18,7 +18,7 @@ import { Img } from '../components/ui/Img'
       <div class="absolute inset-0 bg-gradient-to-t from-ash-950/75 via-transparent to-transparent" aria-hidden="true" />
       <figure class="absolute right-5 bottom-5 left-5 sm:right-8 sm:bottom-8 sm:left-8">
         <blockquote class="font-display text-3xl leading-[0.95] uppercase sm:text-5xl">“{site.tagline}.”</blockquote>
-        <figcaption class="eyebrow mt-3 text-brand-300">— The Phoenix creed</figcaption>
+        <figcaption class="eyebrow mt-3 text-brand-300">The Phoenix creed</figcaption>
       </figure>
     </div>
 
@@ -34,10 +34,14 @@ import { Img } from '../components/ui/Img'
       </p>
       <ul class="reveal mt-7 flex flex-wrap items-center gap-x-4 gap-y-2" style="--d:0.15s" aria-label="Our values">
         {site.values.map((v, i) => (
-          <li class="flex items-center gap-4">
-            {i > 0 && <span class="text-brand-500" aria-hidden="true">✦</span>}
-            <span class="font-display text-3xl uppercase sm:text-4xl">{v}</span>
-          </li>
+          <>
+            {/* On phones, break before the last value so it starts its own line without a stray ✦. */}
+            {i === 2 && <li class="h-0 basis-full sm:hidden" aria-hidden="true" />}
+            <li class="flex items-center gap-4">
+              {i > 0 && <span class:list={['text-brand-500', i === 2 && 'hidden sm:inline']} aria-hidden="true">✦</span>}
+              <span class="font-display text-3xl uppercase sm:text-4xl">{v}</span>
+            </li>
+          </>
         ))}
       </ul>
       <div class="reveal mt-9" style="--d:0.2s">

@@ -3,6 +3,7 @@
 import { ArrowUp, Clock, GithubLogo, FacebookLogo, InstagramLogo, MapPin, Phone, WhatsappLogo, YoutubeLogo } from '@phosphor-icons/react'
 import { navHref, navItems, site } from '../config/site'
 import { whatsappLink } from '../utils/contact'
+import HoursList from './HoursList.astro'
 import { Logo } from './ui/Logo'
 import { Marquee } from './ui/Marquee'
 
@@ -27,7 +28,7 @@ const rowIcon = 'grid size-9 shrink-0 place-items-center rounded-full bg-brand-5
     {site.values.map((v) => (
       <span class="flex items-center">
         <span class="px-8 font-display text-6xl text-outline-faint sm:text-8xl">{v}</span>
-        <span class="text-3xl text-brand-500">✦</span>
+        <img src="/brand/phoenix-emblem.png" alt="" width="171" height="218" aria-hidden="true" class="h-6 w-auto shrink-0 object-contain opacity-80 sm:h-10" />
       </span>
     ))}
   </Marquee>
@@ -35,7 +36,8 @@ const rowIcon = 'grid size-9 shrink-0 place-items-center rounded-full bg-brand-5
   <div class="container-x grid gap-10 py-14 sm:gap-14 sm:py-20 md:grid-cols-2 md:gap-x-10 xl:grid-cols-12 xl:gap-8">
     <div class="text-center md:text-left xl:col-span-4">
       <div class="flex justify-center md:justify-start"><Logo /></div>
-      <p class="mx-auto mt-6 max-w-xs text-sm leading-relaxed text-ash-400 md:mx-0">
+      <p class="mt-4 font-mono text-[0.7rem] font-semibold tracking-[0.22em] text-brand-300 uppercase">{site.brandSlogan}</p>
+      <p class="mx-auto mt-5 max-w-xs text-sm leading-relaxed text-ash-400 md:mx-0">
         {site.brandLine}. A premium gym in {site.location.city}, {site.location.state}, built on {site.values.join(', ').toLowerCase()}.
       </p>
       <div class="mt-8 flex justify-center gap-3 md:justify-start">
@@ -105,14 +107,7 @@ const rowIcon = 'grid size-9 shrink-0 place-items-center rounded-full bg-brand-5
     <div class="border-t border-bone/10 pt-8 md:border-0 md:pt-0 xl:col-span-3">
       <p class="eyebrow mb-5 text-ash-400 sm:mb-6">Hours</p>
       {site.hours ? (
-        <ul class={`${card} space-y-2 p-4 text-sm text-ash-300`}>
-          {site.hours.map((h) => (
-            <li class="flex justify-between gap-4">
-              <span>{h.days}</span>
-              <span class="text-bone">{h.hours}</span>
-            </li>
-          ))}
-        </ul>
+        <HoursList hours={site.hours} class={`${card} p-5 text-sm`} />
       ) : (
         <div class={`${card} flex gap-3.5 p-4`}>
           <span class={rowIcon}><Clock className="size-[1.125rem]" weight="duotone" /></span>

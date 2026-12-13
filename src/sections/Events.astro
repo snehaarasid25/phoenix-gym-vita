@@ -1,0 +1,40 @@
+---
+/** Monthly events strip — brochure "Monthly Events" block. Owner-editable via /admin → Events. */
+import * as PhosphorIcons from '@phosphor-icons/react'
+import { events } from '../data/events'
+import SectionHeader from '../components/SectionHeader.astro'
+
+const Fallback = PhosphorIcons.Sparkle
+const iconOf = (name: string | null) => (name && (PhosphorIcons as Record<string, unknown>)[name]) || Fallback
+---
+
+{events.length > 0 && (
+  <section id="events" aria-labelledby="events-title" class="section-y relative overflow-clip bg-ash-950">
+    <div class="gold-rule absolute inset-x-0 top-0" aria-hidden="true" />
+    <div class="glow-orb -top-56 -right-40 size-[44rem]" aria-hidden="true" />
+    <div class="container-x relative">
+      <SectionHeader
+        id="events-title"
+        eyebrow="Life at Phoenix"
+        lines={['More than', { text: 'a workout.', class: 'text-brand-gradient' }]}
+        intro="Every month we run something beyond the floor: treks, friendly matches, challenges and guest sessions. A gym that trains together stays together."
+      />
+      <ul class="mt-12 grid gap-4 sm:mt-16 sm:grid-cols-2 lg:grid-cols-3">
+        {events.map((e) => {
+          const Icon = iconOf(e.icon)
+          return (
+            <li class="reveal group flex gap-4 rounded-2xl border border-bone/10 bg-bone/[0.03] p-5 transition-colors hover:border-brand-400/50 hover:bg-bone/[0.05] sm:p-6">
+              <span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-500/15 text-brand-300 transition-colors group-hover:bg-brand-500/25 group-hover:text-brand-200">
+                <Icon weight="duotone" size={24} />
+              </span>
+              <div>
+                <h3 class="text-base font-semibold text-bone sm:text-lg">{e.title}</h3>
+                {e.description && <p class="mt-1.5 text-sm leading-relaxed text-ash-300">{e.description}</p>}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  </section>
+)}

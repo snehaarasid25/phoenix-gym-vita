@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import type { Session } from '@supabase/supabase-js'
 import { ArrowClockwise, CaretDown, Check, DownloadSimple, MagnifyingGlass, Phone, SignOut, Trash, WhatsappLogo, X } from '@phosphor-icons/react'
 import { field, supabase } from './admin/client'
-import { OffersEditor, PlansEditor, ReviewsEditor, SettingsEditor } from './admin/ContentEditors'
+import { EventsEditor, OffersEditor, PlansEditor, ReviewsEditor, RulesEditor, SafetyEditor, SettingsEditor } from './admin/ContentEditors'
+import { PhotosEditor } from './admin/PhotosEditor'
 import { cn } from '../../utils/cn'
 import { formatINR } from '../../utils/contact'
 import { site } from '../../config/site'
@@ -12,6 +13,10 @@ const TABS = [
   { id: 'plans', label: 'Plans' },
   { id: 'offers', label: 'Offers' },
   { id: 'reviews', label: 'Reviews' },
+  { id: 'photos', label: 'Photos' },
+  { id: 'events', label: 'Events' },
+  { id: 'rules', label: 'Rules' },
+  { id: 'safety', label: 'Safety' },
   { id: 'settings', label: 'Settings' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
@@ -243,6 +248,10 @@ function Dashboard({ email }: { email: string }) {
       {tab === 'plans' && <PlansEditor notify={notify} />}
       {tab === 'offers' && <OffersEditor notify={notify} />}
       {tab === 'reviews' && <ReviewsEditor notify={notify} />}
+      {tab === 'photos' && <PhotosEditor notify={notify} />}
+      {tab === 'events' && <EventsEditor notify={notify} />}
+      {tab === 'rules' && <RulesEditor notify={notify} />}
+      {tab === 'safety' && <SafetyEditor notify={notify} />}
       {tab === 'settings' && <SettingsEditor notify={notify} />}
       {toast && (
         <p

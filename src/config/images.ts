@@ -1,4 +1,5 @@
 import type { GalleryImage, ImageAsset } from '../types'
+import { remote } from '../data/remote'
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -14,6 +15,10 @@ import type { GalleryImage, ImageAsset } from '../types'
  *    3. Write an honest, descriptive alt text (good for SEO + accessibility).
  *
  *  Unsplash URLs get responsive `srcset` automatically (see utils/image.ts).
+ *
+ *  The owner can replace any photo in IMAGE_SLOTS and manage the gallery from
+ *  /admin → Photos (Supabase `site_images` / `gallery_images`). Those choices
+ *  arrive in the build snapshot (data/remote.ts) and override the defaults here.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -26,7 +31,7 @@ const placeholder = (id: string, alt: string, extra: Partial<ImageAsset> = {}): 
   ...extra,
 })
 
-export const images = {
+export const defaultImages = {
   // ── Hero & brand moments ──────────────────────────────────────────────────
   // ✅ REAL Phoenix photos (edited by photos/enhance.py → public/images/phoenix/)
   // HD stock hero (Anastase Maragos / Unsplash, 5472px original) graded by photos/enhance.py.
@@ -62,6 +67,7 @@ export const images = {
   steamBath: placeholder('1761470575018-135c213340eb', 'Warmly lit modern steam room with a candle and stone benches', { ratio: 1.5 }),
   hyrox: placeholder('1534258936925-c58bed479fcb', 'Athletes doing functional conditioning work on turf with battle ropes', { ratio: 1.5 }),
   yoga: placeholder('1593810450967-f9c42742e326', 'Person in a calm yoga stretch on a mat, black and white', { ratio: 1.5 }),
+  dietCorner: placeholder('1490645935967-10de6ba17061', 'Healthy meal bowls with grains, greens and fruit on a wooden table', { ratio: 1.5 }),
   changingRooms: placeholder('1781274326569-7120016a6c7e', 'Dark, modern changing room with wooden benches and lockers', { ratio: 1.5 }),
 
   // ── Programs ─────────────────────────────────────────────────────────────
@@ -78,6 +84,41 @@ export const images = {
 
 } satisfies Record<string, ImageAsset>
 
+type ImageKey = keyof typeof defaultImages
+
+/** Photos shown on the pages today, in page order, as the owner sees them in /admin → Photos. */
+export const IMAGE_SLOTS: { key: ImageKey; label: string; where: string }[] = [
+  { key: 'hero', label: 'Home banner', where: 'Home · top of the page (computers & tablets)' },
+  { key: 'heroMobile', label: 'Home banner (phones)', where: 'Home · top of the page on phones. Uses the banner above unless replaced.' },
+  { key: 'aboutPrimary', label: 'About · main photo', where: 'Home “About” teaser and the About page' },
+  { key: 'aboutSecondary', label: 'About · small photo', where: 'About page, overlapping the main photo' },
+  { key: 'strength', label: 'Facility · Strength floor', where: 'Home · Facilities' },
+  { key: 'hyrox', label: 'Facility · CrossFit & HYROX', where: 'Home · Facilities' },
+  { key: 'cardio', label: 'Facility · Cardio', where: 'Home · Facilities' },
+  { key: 'yoga', label: 'Facility · Yoga & meditation', where: 'Home · Facilities' },
+  { key: 'dietCorner', label: 'Facility · Diet corner', where: 'Home · Facilities' },
+  { key: 'steamBath', label: 'Facility · Steam bath', where: 'Home · Facilities' },
+  { key: 'progPersonal', label: 'Facility · Personal training', where: 'Home · Facilities' },
+  { key: 'progFamily', label: 'Facility · Family batches', where: 'Home · Facilities' },
+  { key: 'why', label: 'Why Phoenix', where: 'Home · Why Phoenix' },
+  { key: 'finalCta', label: 'Closing banner', where: 'Bottom of Home, About and FAQ' },
+]
+
+const overrides = new Map((remote.siteImages ?? []).map((o) => [o.key, o]))
+const override = (key: string): Partial<ImageAsset> | null => {
+  const o = overrides.get(key)
+  return o ? { src: o.src, alt: o.alt, ratio: o.ratio ?? undefined, position: o.position ?? undefined, credit: undefined } : null
+}
+
+/** The photos the site renders: owner replacements (admin) over the defaults above. */
+export const images = Object.fromEntries(
+  (Object.keys(defaultImages) as ImageKey[]).map((key) => {
+    // The phone banner follows a replaced desktop banner unless it has its own replacement
+    const own = override(key) ?? (key === 'heroMobile' ? override('hero') : null)
+    return [key, own ? { ...defaultImages[key], position: undefined, ...own } : defaultImages[key]]
+  }),
+) as Record<ImageKey, ImageAsset>
+
 /**
  * Gallery. Replace with real Phoenix Gym photos. Keep a mix of portrait and
  * landscape for a good masonry rhythm. `ratio` = width / height.
@@ -89,7 +130,7 @@ const g = (id: string, img: { src: string; alt: string; credit?: string }, ratio
   category,
 })
 
-export const galleryImages: GalleryImage[] = [
+export const defaultGalleryImages: GalleryImage[] = [
   g('g1', { src: u('1637666062717-1c6bcfa4a4df'), alt: 'Moody gym interior with red accent lighting and weight racks' }, 1.5, 'Interior'),
   g('g2', { src: u('1605296867304-46d5465a13f1'), alt: 'Athlete setting up for a heavy deadlift in a dark gym' }, 0.75, 'Training'),
   g('g3', { src: u('1593079831268-3381b0db4a77'), alt: 'Wide view of a gym floor with warm lighting' }, 1.5, 'Interior'),
@@ -104,3 +145,6 @@ export const galleryImages: GalleryImage[] = [
   g('g12', { src: u('1554284126-aa88f22d8b74'), alt: 'Members training with dumbbells, black and white' }, 1, 'Lifestyle'),
 ].map((img) => ({ ...img, credit: 'Unsplash (placeholder)' }))
 
+
+/** Gallery as managed in /admin → Photos, or the built-in set when the owner hasn't set it up. */
+export const galleryImages: GalleryImage[] = remote.gallery ? remote.gallery.map((g) => ({ ...g })) : defaultGalleryImages

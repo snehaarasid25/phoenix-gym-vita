@@ -5,7 +5,6 @@ import { facilities as programs } from "../../data/facilities";
 import { requestEnquiry } from "../../utils/enquiry";
 import { Button } from "../ui/Button";
 import { Img } from "../ui/Img";
-import { PlaceholderBadge } from "../ui/PlaceholderBadge";
 import { Reveal } from "../ui/Reveal";
 import type { Program } from "../../types";
 import { cn } from "../../utils/cn";
@@ -106,12 +105,6 @@ function DesktopShowcase() {
               className="absolute inset-0 bg-gradient-to-t from-ash-850 via-ash-850/10 to-transparent"
               aria-hidden
             />
-            {!p.verified && (
-              <PlaceholderBadge
-                label="Availability TBC"
-                className="absolute top-5 right-5"
-              />
-            )}
           </div>
           <AnimatePresence mode="wait">
             <motion.div
@@ -320,12 +313,6 @@ function MobileCards() {
                     className="absolute inset-0 bg-gradient-to-t from-ash-850 to-transparent"
                     aria-hidden
                   />
-                  {!p.verified && (
-                    <PlaceholderBadge
-                      label="TBC"
-                      className="absolute top-3 right-3"
-                    />
-                  )}
                 </div>
                 <div className="-mt-10 p-5">
                   <h3 className="relative font-display text-4xl leading-none uppercase">

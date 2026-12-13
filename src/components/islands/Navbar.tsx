@@ -68,7 +68,7 @@ export default function Navbar({ pathname }: { pathname: string }) {
                   'border-bone/10 bg-ash-950/30 backdrop-blur-md',
             )}
           >
-            <a href={onHome ? '#home' : '/'} aria-label={`${site.name} — home`} className="shrink-0">
+            <a href={onHome ? '#home' : '/'} aria-label={`${site.name} home`} className="shrink-0">
               <Logo />
             </a>
 

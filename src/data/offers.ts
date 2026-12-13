@@ -25,8 +25,12 @@ export const offers: Offer[] = (remote.offers ?? []).map((o) => ({
   endsOn: o.ends_on,
 }))
 
-/** The first offer that applies to a plan (if any). */
-export const offerFor = (planId: string) => offers.find((o) => !o.planIds.length || o.planIds.includes(planId))
+/**
+ * The offer shown on a plan's card: one picked for that plan in /admin → Offers, else an all-plans
+ * discount. All-plans offers without a discount (e.g. a police discount) only appear in the banner.
+ */
+export const offerFor = (planId: string) =>
+  offers.find((o) => o.planIds.includes(planId)) ?? offers.find((o) => !o.planIds.length && o.discountPercent)
 
 /** Whether an offer is live on a given day (local date, YYYY-MM-DD). */
 export const isLive = (o: Pick<Offer, 'startsOn' | 'endsOn'>, today = new Date().toISOString().slice(0, 10)) =>

@@ -1,0 +1,111 @@
+---
+/**
+ * Amenities + Safety & Technology strip — brochure "Premium amenities" and
+ * "Safety & technology" blocks combined. Safety rows are editable by the owner
+ * via /admin → Safety; amenities are hard-coded from the brochure since they
+ * don't change often.
+ */
+import * as PhosphorIcons from '@phosphor-icons/react'
+import { safety } from '../data/safety'
+import SectionHeader from '../components/SectionHeader.astro'
+
+const Fallback = PhosphorIcons.CheckCircle
+const iconOf = (name: string | null) => (name && (PhosphorIcons as Record<string, unknown>)[name]) || Fallback
+
+// Premium amenities (brochure "Work Out, Wind Down"). Not owner-editable — the
+// amenity list changes rarely; the owner can hide any via a site redeploy.
+const amenities = [
+  { title: 'Full air conditioning', text: 'Across the whole gym area',   icon: 'Snowflake' },
+  { title: 'Separate changing rooms', text: 'For men and women',        icon: 'DoorOpen' },
+  { title: 'Steam bath',            text: 'Recover after training',      icon: 'ThermometerHot' },
+  { title: 'Lockers',               text: 'Keep your things secure',     icon: 'Lock' },
+  { title: 'Parking',               text: 'Parking facility for members', icon: 'Car' },
+  { title: 'Free coffee corner',    text: 'Before or after a session',   icon: 'Coffee' },
+  { title: 'Nutrition corner',      text: 'Sports nutrition & supplements', icon: 'Flask' },
+  { title: 'A real tree inside',    text: 'A touch of green on the floor', icon: 'Tree' },
+]
+
+// Women's safety commitments (shown as a highlighted panel under the two lists).
+const womensSafety = [
+  { title: '24×7 CCTV surveillance', text: 'Cameras cover the gym floor around the clock.', icon: 'VideoCamera' },
+  { title: 'Women-only batch', text: 'A dedicated 3–5 PM batch, plus separate changing rooms.', icon: 'UsersThree' },
+  { title: 'Zero tolerance', text: 'Any misbehaviour towards a fellow member leads to suspension or termination of membership.', icon: 'ShieldWarning' },
+]
+---
+
+<section id="amenities" aria-labelledby="amenities-title" class="section-y relative overflow-clip bg-ash-900">
+  <div class="gold-rule absolute inset-x-0 top-0" aria-hidden="true" />
+  <div class="glow-orb-soft -bottom-40 -left-32 size-[40rem]" aria-hidden="true" />
+  <div class="container-x relative">
+    <SectionHeader
+      id="amenities-title"
+      eyebrow="Premium amenities · Safety & tech"
+      lines={['Everything', { text: 'in one place.', class: 'text-brand-gradient' }]}
+      intro="Full A/C, lockers, parking and a coffee corner, plus the safety and technology to make every session feel looked-after."
+    />
+
+    <!-- Premium amenities: 4 × 2 tiles (2 columns on phones) -->
+    <ul class="mt-12 grid grid-cols-2 gap-3 sm:mt-16 sm:gap-4 lg:grid-cols-4" aria-label="Premium amenities">
+      {amenities.map((a) => {
+        const Icon = iconOf(a.icon)
+        return (
+          <li class="reveal group rounded-2xl border border-bone/10 bg-bone/[0.03] p-4 transition-colors duration-300 hover:border-brand-500/40 hover:bg-brand-500/[0.05] sm:p-6">
+            <span class="grid size-10 place-items-center rounded-xl bg-brand-500/12 text-brand-300 transition-colors group-hover:bg-brand-500/20 sm:size-11">
+              <Icon weight="duotone" size={22} />
+            </span>
+            <p class="mt-4 font-medium leading-snug text-bone sm:mt-5 sm:text-lg">{a.title}</p>
+            <p class="mt-1 text-xs leading-relaxed text-ash-400 sm:text-sm">{a.text}</p>
+          </li>
+        )
+      })}
+    </ul>
+
+    <!-- Safety & technology (owner-editable): one strip of chips -->
+    {safety.length > 0 && (
+      <div class="reveal mt-4 flex flex-col gap-4 rounded-2xl border border-bone/10 bg-bone/[0.03] p-4 sm:mt-5 sm:p-6 lg:flex-row lg:items-center lg:gap-8">
+        <p class="eyebrow shrink-0 text-ash-400">Safety &amp; technology</p>
+        <ul class="flex flex-wrap gap-2">
+          {safety.map((s) => {
+            const Icon = iconOf(s.icon)
+            return (
+              <li class="flex items-center gap-2 rounded-full border border-bone/10 bg-ash-950/40 py-1.5 pr-3.5 pl-1.5 text-sm text-bone">
+                <span class="grid size-7 place-items-center rounded-full bg-brand-500/15 text-brand-300">
+                  <Icon weight="duotone" size={15} />
+                </span>
+                {s.title}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    )}
+
+    <!-- Women's safety -->
+    <div class="reveal relative mt-4 overflow-hidden rounded-[1.75rem] border border-brand-500/25 bg-gradient-to-br from-brand-500/[0.09] via-bone/[0.03] to-transparent p-6 sm:mt-5 sm:p-8 lg:p-10">
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+        <div class="lg:col-span-4">
+          <span class="grid size-12 place-items-center rounded-2xl bg-brand-500/15 text-brand-300">
+            <PhosphorIcons.ShieldCheck weight="duotone" size={26} />
+          </span>
+          <p class="eyebrow mt-5 text-brand-300">Women's safety</p>
+          <h3 class="mt-2 font-display text-4xl leading-none uppercase sm:text-5xl">A safe space to train.</h3>
+          <p class="mt-3 text-sm leading-relaxed text-ash-300">Every member should feel comfortable on the floor. These policies apply to everyone, every session.</p>
+        </div>
+        <ul class="grid gap-3 sm:grid-cols-3 lg:col-span-8">
+          {womensSafety.map((w) => {
+            const Icon = iconOf(w.icon)
+            return (
+              <li class="rounded-2xl border border-bone/10 bg-ash-950/40 p-5">
+                <span class="grid size-9 place-items-center rounded-full bg-brand-500/15 text-brand-300">
+                  <Icon weight="duotone" size={18} />
+                </span>
+                <p class="mt-4 font-medium text-bone">{w.title}</p>
+                <p class="mt-1.5 text-sm leading-relaxed text-ash-300">{w.text}</p>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

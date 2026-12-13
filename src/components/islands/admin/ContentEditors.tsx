@@ -4,10 +4,12 @@ import { field, labelCls, LIVE_NOTE, supabase } from './client'
 import { cn } from '../../../utils/cn'
 
 /* ── Shared bits ──────────────────────────────────────────────────────── */
-type Notify = (msg: string, error?: boolean) => void
+export type Notify = (msg: string, error?: boolean) => void
 
-/** Load a whole table (admins see hidden rows too); state only changes in the promise callback. */
-function useTable<T>(table: string, order: string, notify: Notify) {
+/** Load a whole table (admins see hidden rows too); state only changes in the promise callback.
+ *  On error (e.g. missing table) we set rows to `[]` so the editor renders an empty state
+ *  instead of hanging on "Loading…" forever. */
+export function useTable<T>(table: string, order: string, notify: Notify) {
   const [rows, setRows] = useState<T[] | null>(null)
   const reload = useCallback(() => {
     supabase!
@@ -15,8 +17,12 @@ function useTable<T>(table: string, order: string, notify: Notify) {
       .select('*')
       .order(order, { ascending: true })
       .then(({ data, error }) => {
-        if (error) notify(error.message, true)
-        else setRows((data ?? []) as T[])
+        if (error) {
+          notify(error.message, true)
+          setRows([])
+        } else {
+          setRows((data ?? []) as T[])
+        }
       })
   }, [table, order, notify])
   useEffect(() => {
@@ -25,10 +31,10 @@ function useTable<T>(table: string, order: string, notify: Notify) {
   return [rows, setRows, reload] as const
 }
 
-function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
+export function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
   return <div className={cn('card-lux rounded-2xl p-5 sm:p-6', className)}>{children}</div>
 }
-function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+export function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <label className={cn('block', className)}>
       <span className={labelCls}>{label}</span>
@@ -36,7 +42,7 @@ function Field({ label, children, className }: { label: string; children: React.
     </label>
   )
 }
-function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-ash-300">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-4 accent-[var(--color-brand-500)]" />
@@ -44,21 +50,21 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
     </label>
   )
 }
-function SaveBtn({ onClick, busy, children = 'Save' }: { onClick: () => void; busy?: boolean; children?: React.ReactNode }) {
+export function SaveBtn({ onClick, busy, children = 'Save' }: { onClick: () => void; busy?: boolean; children?: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick} disabled={busy} className="btn-primary h-11 rounded-full px-6 font-mono text-xs font-semibold tracking-[0.14em] uppercase disabled:opacity-60">
       {busy ? 'Saving…' : children}
     </button>
   )
 }
-function DeleteBtn({ onClick, label }: { onClick: () => void; label: string }) {
+export function DeleteBtn({ onClick, label }: { onClick: () => void; label: string }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label} className="grid size-10 place-items-center rounded-full text-ash-400 hover:bg-red-500/10 hover:text-red-300">
       <Trash className="size-4" />
     </button>
   )
 }
-function AddBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+export function AddBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick} className="inline-flex h-11 items-center gap-2 rounded-full border border-brand-500/50 px-5 font-mono text-xs font-semibold tracking-[0.14em] text-brand-300 uppercase hover:border-brand-400 hover:bg-brand-500/10">
       <Plus className="size-4" weight="bold" /> {children}
@@ -672,7 +678,6 @@ export function ReviewsEditor({ notify }: { notify: Notify }) {
 
 /* ── Settings: launch status + opening hours ─────────────────────────── */
 const STATUS_OPTIONS = [
-  { value: 'prebooking-soon', label: 'Pre-booking starting soon', hint: 'Buttons say “Get Early Access”' },
   { value: 'prebooking-open', label: 'Pre-booking now open', hint: 'Buttons say “Pre-book Your Spot”' },
   { value: 'open', label: 'Now open', hint: 'Buttons say “Join Phoenix”' },
 ] as const
@@ -780,6 +785,302 @@ export function SettingsEditor({ notify }: { notify: Notify }) {
       <SaveBtn onClick={save} busy={busy}>
         Save settings
       </SaveBtn>
+    </div>
+  )
+}
+
+/* ── Events / Rules / Safety (brochure content; simple row editors) ──────── */
+
+// Phosphor icon names the owner is most likely to reach for in each list.
+const EVENT_ICONS = ['Mountains', 'Baseball', 'Shuttlecock', 'Trophy', 'ChalkboardTeacher', 'Medal', 'Barbell', 'Timer', 'PersonSimpleRun', 'HandsPraying'] as const
+const RULE_ICONS = ['Sneaker', 'HandWaving', 'Barbell', 'Prohibit', 'Pill', 'ShieldWarning', 'Smiley', 'Timer', 'MicrophoneSlash', 'Lock'] as const
+const SAFETY_ICONS = ['VideoCamera', 'FirstAid', 'DeviceMobile', 'SprayBottle', 'MusicNote', 'ShieldCheck', 'Lock', 'ThermometerSimple', 'Fire', 'Lightning'] as const
+
+/** Shared row shell for the three simple collections. */
+function SimpleRowShell({
+  i,
+  canMove,
+  onSave,
+  onMoveUp,
+  onMoveDown,
+  onDelete,
+  busy,
+  children,
+}: {
+  i: number
+  canMove: boolean
+  onSave: () => void
+  onMoveUp: () => void
+  onMoveDown: () => void
+  onDelete: () => void
+  busy: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <Panel>
+      <div className="space-y-3">{children}</div>
+      <div className="mt-5 flex items-center gap-2">
+        <SaveBtn onClick={onSave} busy={busy} />
+        {canMove && (
+          <>
+            <button type="button" onClick={onMoveUp} aria-label="Move up" className="grid size-10 place-items-center rounded-full border border-bone/15 text-ash-300 hover:border-brand-400">
+              <ArrowUp className="size-4" />
+            </button>
+            <button type="button" onClick={onMoveDown} aria-label="Move down" className="grid size-10 place-items-center rounded-full border border-bone/15 text-ash-300 hover:border-brand-400">
+              <ArrowDown className="size-4" />
+            </button>
+          </>
+        )}
+        <span className="ml-auto text-xs text-ash-400">#{i + 1}</span>
+        <DeleteBtn onClick={onDelete} label="Delete row" />
+      </div>
+    </Panel>
+  )
+}
+
+function IconField({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: readonly string[] }) {
+  const listId = `icons-${options[0]}`
+  return (
+    <Field label="Icon (Phosphor name)">
+      <input className={field} value={value} onChange={(e) => onChange(e.target.value)} placeholder="e.g. Mountains" list={listId} />
+      <datalist id={listId}>
+        {options.map((o) => <option key={o} value={o} />)}
+      </datalist>
+    </Field>
+  )
+}
+
+/* ── Events ───────────────────────────────────────────────────────────── */
+interface EventRow {
+  id: string
+  sort: number
+  title: string
+  description: string | null
+  icon: string | null
+  visible: boolean
+  _new?: boolean
+}
+
+export function EventsEditor({ notify }: { notify: Notify }) {
+  const [rows, setRows, reload] = useTable<EventRow>('events', 'sort', notify)
+  const [busy, setBusy] = useState<string | null>(null)
+  const patch = (id: string, p: Partial<EventRow>) => setRows((rs) => rs!.map((r) => (r.id === id ? { ...r, ...p } : r)))
+
+  const save = async (r: EventRow) => {
+    const id = r._new ? slug(r.title) : r.id
+    if (!id || !r.title.trim()) return notify('Title is required.', true)
+    setBusy(r.id)
+    const { _new: _, ...row } = { ...r, id }
+    const { error } = await supabase!.from('events').upsert(row)
+    setBusy(null)
+    if (error) notify(error.message, true)
+    else {
+      notify(LIVE_NOTE)
+      reload()
+    }
+  }
+  const remove = async (r: EventRow) => {
+    if (r._new) return setRows((rs) => rs!.filter((x) => x.id !== r.id))
+    if (!window.confirm(`Delete “${r.title}”?`)) return
+    const { error } = await supabase!.from('events').delete().eq('id', r.id)
+    if (error) notify(error.message, true)
+    else { notify(LIVE_NOTE); reload() }
+  }
+  const move = async (i: number, dir: -1 | 1) => {
+    const list = rows!
+    const j = i + dir
+    if (j < 0 || j >= list.length || list[i]._new || list[j]._new) return
+    const a = list[i]; const b = list[j]
+    const { error } = await supabase!.from('events').upsert([
+      { id: a.id, title: a.title, sort: b.sort === a.sort ? a.sort + dir : b.sort },
+      { id: b.id, title: b.title, sort: a.sort },
+    ])
+    if (error) notify(error.message, true); else reload()
+  }
+  const add = () =>
+    setRows((rs) => [
+      ...(rs ?? []),
+      { id: `new-${Date.now()}`, sort: (rs?.at(-1)?.sort ?? 0) + 1, title: '', description: null, icon: null, visible: true, _new: true },
+    ])
+
+  if (!rows) return <p className="text-sm text-ash-400">Loading…</p>
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-ash-400">Monthly events shown on the Events strip (trekking, cricket, challenges, etc.).</p>
+      {rows.map((r, i) => (
+        <SimpleRowShell
+          key={r.id}
+          i={i}
+          canMove={!r._new}
+          busy={busy === r.id}
+          onSave={() => save(r)}
+          onMoveUp={() => move(i, -1)}
+          onMoveDown={() => move(i, 1)}
+          onDelete={() => remove(r)}
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Title">
+              <input className={field} value={r.title} onChange={(e) => patch(r.id, { title: e.target.value })} placeholder="e.g. Trekking" />
+            </Field>
+            <IconField value={r.icon ?? ''} onChange={(v) => patch(r.id, { icon: v || null })} options={EVENT_ICONS} />
+          </div>
+          <Field label="Description">
+            <textarea className={cn(field, 'resize-y')} rows={2} value={r.description ?? ''} onChange={(e) => patch(r.id, { description: e.target.value || null })} placeholder="One sentence explaining the event" />
+          </Field>
+          <Toggle checked={r.visible} onChange={(v) => patch(r.id, { visible: v })} label="Show on website" />
+        </SimpleRowShell>
+      ))}
+      <AddBtn onClick={add}>Add event</AddBtn>
+    </div>
+  )
+}
+
+/* ── Gym rules ────────────────────────────────────────────────────────── */
+interface RuleRow {
+  id: string
+  sort: number
+  text: string
+  icon: string | null
+  visible: boolean
+  _new?: boolean
+}
+
+export function RulesEditor({ notify }: { notify: Notify }) {
+  const [rows, setRows, reload] = useTable<RuleRow>('gym_rules', 'sort', notify)
+  const [busy, setBusy] = useState<string | null>(null)
+  const patch = (id: string, p: Partial<RuleRow>) => setRows((rs) => rs!.map((r) => (r.id === id ? { ...r, ...p } : r)))
+
+  const save = async (r: RuleRow) => {
+    const id = r._new ? slug(r.text).slice(0, 40) : r.id
+    if (!id || !r.text.trim()) return notify('Rule text is required.', true)
+    setBusy(r.id)
+    const { _new: _, ...row } = { ...r, id }
+    const { error } = await supabase!.from('gym_rules').upsert(row)
+    setBusy(null)
+    if (error) notify(error.message, true)
+    else { notify(LIVE_NOTE); reload() }
+  }
+  const remove = async (r: RuleRow) => {
+    if (r._new) return setRows((rs) => rs!.filter((x) => x.id !== r.id))
+    if (!window.confirm('Delete this rule?')) return
+    const { error } = await supabase!.from('gym_rules').delete().eq('id', r.id)
+    if (error) notify(error.message, true); else { notify(LIVE_NOTE); reload() }
+  }
+  const move = async (i: number, dir: -1 | 1) => {
+    const list = rows!
+    const j = i + dir
+    if (j < 0 || j >= list.length || list[i]._new || list[j]._new) return
+    const a = list[i]; const b = list[j]
+    const { error } = await supabase!.from('gym_rules').upsert([
+      { id: a.id, text: a.text, sort: b.sort === a.sort ? a.sort + dir : b.sort },
+      { id: b.id, text: b.text, sort: a.sort },
+    ])
+    if (error) notify(error.message, true); else reload()
+  }
+  const add = () =>
+    setRows((rs) => [
+      ...(rs ?? []),
+      { id: `new-${Date.now()}`, sort: (rs?.at(-1)?.sort ?? 0) + 1, text: '', icon: null, visible: true, _new: true },
+    ])
+
+  if (!rows) return <p className="text-sm text-ash-400">Loading…</p>
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-ash-400">House rules shown on About / FAQ. Keep each line short.</p>
+      {rows.map((r, i) => (
+        <SimpleRowShell
+          key={r.id}
+          i={i}
+          canMove={!r._new}
+          busy={busy === r.id}
+          onSave={() => save(r)}
+          onMoveUp={() => move(i, -1)}
+          onMoveDown={() => move(i, 1)}
+          onDelete={() => remove(r)}
+        >
+          <Field label="Rule">
+            <input className={field} value={r.text} onChange={(e) => patch(r.id, { text: e.target.value })} placeholder="e.g. Separate clean shoes are a must" />
+          </Field>
+          <IconField value={r.icon ?? ''} onChange={(v) => patch(r.id, { icon: v || null })} options={RULE_ICONS} />
+          <Toggle checked={r.visible} onChange={(v) => patch(r.id, { visible: v })} label="Show on website" />
+        </SimpleRowShell>
+      ))}
+      <AddBtn onClick={add}>Add rule</AddBtn>
+    </div>
+  )
+}
+
+/* ── Safety & technology ──────────────────────────────────────────────── */
+interface SafetyRow {
+  id: string
+  sort: number
+  title: string
+  icon: string | null
+  visible: boolean
+  _new?: boolean
+}
+
+export function SafetyEditor({ notify }: { notify: Notify }) {
+  const [rows, setRows, reload] = useTable<SafetyRow>('safety_features', 'sort', notify)
+  const [busy, setBusy] = useState<string | null>(null)
+  const patch = (id: string, p: Partial<SafetyRow>) => setRows((rs) => rs!.map((r) => (r.id === id ? { ...r, ...p } : r)))
+
+  const save = async (r: SafetyRow) => {
+    const id = r._new ? slug(r.title) : r.id
+    if (!id || !r.title.trim()) return notify('Title is required.', true)
+    setBusy(r.id)
+    const { _new: _, ...row } = { ...r, id }
+    const { error } = await supabase!.from('safety_features').upsert(row)
+    setBusy(null)
+    if (error) notify(error.message, true)
+    else { notify(LIVE_NOTE); reload() }
+  }
+  const remove = async (r: SafetyRow) => {
+    if (r._new) return setRows((rs) => rs!.filter((x) => x.id !== r.id))
+    if (!window.confirm(`Delete “${r.title}”?`)) return
+    const { error } = await supabase!.from('safety_features').delete().eq('id', r.id)
+    if (error) notify(error.message, true); else { notify(LIVE_NOTE); reload() }
+  }
+  const move = async (i: number, dir: -1 | 1) => {
+    const list = rows!
+    const j = i + dir
+    if (j < 0 || j >= list.length || list[i]._new || list[j]._new) return
+    const a = list[i]; const b = list[j]
+    const { error } = await supabase!.from('safety_features').upsert([
+      { id: a.id, title: a.title, sort: b.sort === a.sort ? a.sort + dir : b.sort },
+      { id: b.id, title: b.title, sort: a.sort },
+    ])
+    if (error) notify(error.message, true); else reload()
+  }
+  const add = () =>
+    setRows((rs) => [
+      ...(rs ?? []),
+      { id: `new-${Date.now()}`, sort: (rs?.at(-1)?.sort ?? 0) + 1, title: '', icon: null, visible: true, _new: true },
+    ])
+
+  if (!rows) return <p className="text-sm text-ash-400">Loading…</p>
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-ash-400">Safety &amp; technology features (CCTV, first-aid kit, app, sanitisation, music &amp; ambience).</p>
+      {rows.map((r, i) => (
+        <SimpleRowShell
+          key={r.id}
+          i={i}
+          canMove={!r._new}
+          busy={busy === r.id}
+          onSave={() => save(r)}
+          onMoveUp={() => move(i, -1)}
+          onMoveDown={() => move(i, 1)}
+          onDelete={() => remove(r)}
+        >
+          <Field label="Title">
+            <input className={field} value={r.title} onChange={(e) => patch(r.id, { title: e.target.value })} placeholder="e.g. 24×7 CCTV Surveillance" />
+          </Field>
+          <IconField value={r.icon ?? ''} onChange={(v) => patch(r.id, { icon: v || null })} options={SAFETY_ICONS} />
+          <Toggle checked={r.visible} onChange={(v) => patch(r.id, { visible: v })} label="Show on website" />
+        </SimpleRowShell>
+      ))}
+      <AddBtn onClick={add}>Add feature</AddBtn>
     </div>
   )
 }

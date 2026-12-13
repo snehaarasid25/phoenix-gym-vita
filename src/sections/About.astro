@@ -5,7 +5,6 @@ import { site } from '../config/site'
 import RotatingBadge from '../components/RotatingBadge.astro'
 import SectionHeader from '../components/SectionHeader.astro'
 import { Img } from '../components/ui/Img'
-import { PlaceholderBadge } from '../components/ui/PlaceholderBadge'
 
 const principles = [
   { word: site.values[0], copy: 'Strength is a skill. Build it with intent, with technique and with patience.' },
@@ -46,7 +45,7 @@ const principles = [
           <blockquote class="font-display text-4xl leading-[0.95] uppercase sm:text-6xl">
             “{site.tagline}.”
           </blockquote>
-          <figcaption class="eyebrow mt-3 text-brand-300">— The Phoenix creed</figcaption>
+          <figcaption class="eyebrow mt-3 text-brand-300">The Phoenix creed</figcaption>
         </figure>
       </div>
       <div class="absolute -top-8 -right-4 hidden sm:block lg:-right-8">
@@ -57,7 +56,6 @@ const principles = [
       <!-- Text + secondary image -->
       <div class="flex flex-col gap-10 lg:col-span-5 lg:pl-6">
         <div class="reveal space-y-5 text-lg leading-relaxed text-ash-300">
-          <PlaceholderBadge label="Draft copy — confirm with owner" />
           <p>
             <span class="text-bone">The name says it all.</span> Every session is a chance to burn away who you were yesterday and rise a little stronger. Phoenix Gym exists to give {site.location.city} a place where that kind of serious training feels at home.
           </p>

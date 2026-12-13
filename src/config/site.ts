@@ -37,15 +37,19 @@ export const site = {
   // ✅ VERIFIED — launch poster
   brandLine: 'Where Fitness Meets Refinement',
   brandCall: 'Secure Your Legacy',
+  // ✅ VERIFIED — owner's brochure (cover slogan + strapline)
+  brandSlogan: 'Stronger · Healthier · Happier',
+  brandPromise: 'More Space. More Strength. More Results.',
   foundingYear: 2026 as number | null,
   /**
-   * ✅ The gym's OWN advertised claim (launch poster). Superlatives should be
-   * substantiable, so set to `null` to remove it everywhere if unsure.
+   * ✅ The gym's OWN advertised claim (owner's brochure cover). Superlatives
+   * should be substantiable; set to `null` to remove it everywhere if unsure.
    */
-  claim: 'The biggest gym in Vita' as string | null,
+  claim: "Vita's biggest gym: 5,000 sq. ft." as string | null,
 
   // Owner sets this in /admin → Settings (falls back to the value here)
-  launchStatus: (remote.settings?.launch_status ?? 'prebooking-soon') as LaunchStatus,
+  // The site goes live the day pre-booking opens, so "starting soon" is never shown: only "now open" or "open"
+  launchStatus: (remote.settings?.launch_status === 'open' ? 'open' : 'prebooking-open') as LaunchStatus,
 
   // ⚠️ TODO — production domain. Used for canonical URLs and OG tags.
   //    Keep in sync with SITE_URL in astro.config.mjs (sitemap + robots.txt).
@@ -70,12 +74,12 @@ export const site = {
   },
 
   contact: {
-    // ✅ VERIFIED — supplied by the gym (E.164 format for links / structured data)
-    phone: '+917757846875' as string | null,
+    // ✅ VERIFIED — owner's brochure (E.164 format for links / structured data)
+    phone: '+919185013100' as string | null,
     // How the number is shown on the page
-    phoneDisplay: '+91 77578 46875' as string | null,
+    phoneDisplay: '+91 91850 13100' as string | null,
     // ✅ VERIFIED — same number is on WhatsApp (digits only, with country code)
-    whatsapp: '917757846875' as string | null,
+    whatsapp: '919185013100' as string | null,
     // ⚠️ TODO — email (optional)
     email: null as string | null,
   },
@@ -108,8 +112,8 @@ export const cta = {
 export const navItems: NavItem[] = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '/about' },
-  { label: 'Facilities', href: '#facilities' },
   { label: 'Membership', href: '#membership' },
+  { label: 'Facilities', href: '#facilities' },
   { label: 'Gallery', href: '#gallery' },
   { label: 'FAQ', href: '/faq' },
   { label: 'Contact', href: '/contact' },

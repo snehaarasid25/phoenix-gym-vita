@@ -24,7 +24,7 @@ const reachUs = [
   .join(', or ')
 
 const hoursAnswer = site.hours
-  ? `Phoenix Gym is open ${site.hours.map((h) => `${h.days}: ${h.hours}`).join('; ')}.`
+  ? `Phoenix Gym is open ${site.hours.map((h) => `${h.days.replace(/\s+—\s+(.+)$/, ' ($1)')}: ${h.hours}`).join('; ')}.`
   : `Opening hours will be announced before launch. For the latest timings, ${reachUs}.`
 
 export const faqs: FaqItem[] = [
@@ -46,7 +46,7 @@ export const faqs: FaqItem[] = [
   },
   {
     q: 'Is Phoenix Gym suitable for women and families?',
-    a: `Yes. Phoenix Gym has separate changing rooms for men and women, and runs extra family batches so family members can train together.`,
+    a: `Yes. Phoenix Gym has 24×7 CCTV surveillance, a women-only batch from 3 to 5 PM and separate changing rooms for men and women. Any misbehaviour towards a fellow member leads to suspension or termination of membership. We also run family batches so family members can train together.`,
   },
   {
     q: 'Do you have yoga or meditation classes?',

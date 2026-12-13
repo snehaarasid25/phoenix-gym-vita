@@ -36,6 +36,11 @@ Already done: the project URL and publishable key are set as defaults in `src/ut
 SQL Editor → New query → paste the whole file `supabase/migrations/20261125010000_content.sql` → **Run**.
 It creates the content tables, the `review-photos` storage bucket, and seeds them with the site's current plans and reviews.
 
+### Photos
+SQL Editor → paste the whole file `supabase/migrations/20261213010000_photos.sql` → **Run**.
+It creates `site_images` (replacements for the fixed page photos), `gallery_images` (seeded with the current 12
+gallery photos) and the public `site-photos` storage bucket. Until it's run, the site keeps its built-in photos.
+
 ## 8. Auto-publish (save in /admin → live site rebuilds)
 1. Netlify → the site → **Site configuration → Build & deploy → Build hooks → Add build hook**
    (name: `Admin content`, branch: `main`) → copy the URL.
@@ -56,6 +61,12 @@ The hook URL sits in a private schema the website can't read.
   between those dates, checked again in each visitor's browser, so an offer switches off on time even without a rebuild.
 - **Reviews**: add / edit / hide / delete, photo upload (auto-cropped to a small square WebP), gold highlight phrase,
   and the "Sample" flag (sample reviews are always labelled on the site).
+- **Photos → Website photos**: every fixed photo on the pages (home banner, phone banner, About, each facility card,
+  Why Phoenix, closing banner). Upload a replacement, describe it (alt text), tap the photo to set the focus point that
+  stays in view when cropped, or **Restore original**. The phone banner follows the home banner unless replaced itself.
+- **Photos → Gallery**: add several photos at once (with a category), edit description / category, replace, reorder,
+  hide or delete. Uploads are resized in the browser into a few WebP widths (no EXIF / location data kept), and
+  replaced or deleted uploads are removed from storage. Hiding every photo hides the gallery section.
 - **Settings**: launch status (pre-booking soon → pre-booking open → now open, which changes every button label) and opening hours.
 
 If Supabase is ever unreachable during a build, the site falls back to the built-in content in `src/data/`.

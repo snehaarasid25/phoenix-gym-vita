@@ -36,11 +36,47 @@ export interface RemoteReview {
   photo_url: string | null
   is_sample: boolean
 }
+export interface RemoteEvent {
+  id: string
+  title: string
+  description: string | null
+  icon: string | null
+}
+export interface RemoteRule {
+  id: string
+  text: string
+  icon: string | null
+}
+export interface RemoteSafety {
+  id: string
+  title: string
+  icon: string | null
+}
+export interface RemoteSiteImage {
+  key: string
+  src: string
+  alt: string
+  ratio: number | null
+  position: string | null
+}
+export interface RemoteGalleryImage {
+  id: string
+  src: string
+  alt: string
+  category: 'Interior' | 'Equipment' | 'Training' | 'Lifestyle'
+  ratio: number
+}
 interface RemoteContent {
   settings?: RemoteSettings | null
   plans?: RemotePlan[]
   offers?: RemoteOffer[]
   reviews?: RemoteReview[]
+  events?: RemoteEvent[]
+  rules?: RemoteRule[]
+  safety?: RemoteSafety[]
+  siteImages?: RemoteSiteImage[]
+  /** null = the gallery table couldn't be read (use built-in photos); [] = the owner hid every photo. */
+  gallery?: RemoteGalleryImage[] | null
 }
 
 // Optional file: absent in a fresh checkout until `npm run content` / `npm run build` creates it

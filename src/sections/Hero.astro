@@ -5,7 +5,7 @@
  * athlete on the right facing a big headline on the left, minimal UI.
  * Mobile: photo on top fading into black, copy below.
  */
-import { ArrowDown, FlowerLotus, Lightning, MapPin, Thermometer } from '@phosphor-icons/react'
+import { ArrowDown, FlowerLotus, ForkKnife, Lightning, MapPin, Thermometer } from '@phosphor-icons/react'
 import { images } from '../config/images'
 import { cta, site } from '../config/site'
 import ButtonLink from '../components/ButtonLink.astro'
@@ -20,11 +20,12 @@ const heroWords = [
 const chip =
   'chip-float flex items-center gap-2 rounded-full border border-bone/10 bg-ash-950/45 py-1.5 pr-3.5 pl-1.5 text-[0.8rem] font-medium whitespace-nowrap text-bone/90 backdrop-blur-md'
 const chipIcon = 'grid size-6 place-items-center rounded-full bg-brand-500/90 text-ink'
-// Phones: the same three highlights as tappable gold orbs (label slides out on tap; see scripts/site.ts)
+// Phones: the same highlights as tappable gold orbs (label slides out on tap; see scripts/site.ts)
 const highlights = [
-  { label: 'HYROX Training', Icon: Lightning },
+  { label: 'Hyrox & Strength', Icon: Lightning },
   { label: 'Steam Bath', Icon: Thermometer },
   { label: 'Yoga & Meditation', Icon: FlowerLotus },
+  { label: 'Diet Counter', Icon: ForkKnife },
 ]
 ---
 
@@ -58,14 +59,17 @@ const highlights = [
 
     <!-- Floating chips in the open black space to the athlete's right (verified facilities) -->
     <ul class="pointer-events-none absolute inset-0 hidden lg:block" aria-label="Highlights">
-      <li class="enter-up absolute top-[28%] right-[13%]" style="--d:1.1s">
-        <span class={chip} style="--float-d:0s"><span class={chipIcon}><Lightning className="size-3.5" weight="fill" /></span>HYROX Training</span>
+      <li class="enter-up absolute top-[22%] right-[13%]" style="--d:1.1s">
+        <span class={chip} style="--float-d:0s"><span class={chipIcon}><Lightning className="size-3.5" weight="fill" /></span>Hyrox &amp; Strength</span>
       </li>
-      <li class="enter-up absolute top-[46%] right-[8%]" style="--d:1.25s">
+      <li class="enter-up absolute top-[40%] right-[8%]" style="--d:1.25s">
         <span class={chip} style="--float-d:-2s"><span class={chipIcon}><Thermometer className="size-3.5" weight="fill" /></span>Steam Bath</span>
       </li>
-      <li class="enter-up absolute top-[64%] right-[12%]" style="--d:1.4s">
+      <li class="enter-up absolute top-[58%] right-[12%]" style="--d:1.4s">
         <span class={chip} style="--float-d:-4s"><span class={chipIcon}><FlowerLotus className="size-3.5" weight="fill" /></span>Yoga &amp; Meditation</span>
+      </li>
+      <li class="enter-up absolute top-[76%] right-[9%]" style="--d:1.55s">
+        <span class={chip} style="--float-d:-6s"><span class={chipIcon}><ForkKnife className="size-3.5" weight="fill" /></span>Diet Counter</span>
       </li>
     </ul>
 
@@ -102,10 +106,10 @@ const highlights = [
             }
           </span>
         </h1>
-        <ul class="absolute top-0 -right-1 bottom-[0.04em] grid grid-rows-3 items-center justify-items-end lg:hidden" aria-label="Highlights">
+        <ul class="absolute top-0 -right-1 -bottom-10 grid grid-rows-4 items-center justify-items-end gap-y-1 lg:hidden" aria-label="Highlights">
           {
             highlights.map(({ label, Icon }, i) => (
-              <li class:list={['enter-up', i === 1 && 'mr-3 min-[360px]:mr-7']} style={`--d:${(1.1 + i * 0.15).toFixed(2)}s`}>
+              <li class:list={['enter-up', (i === 1 || i === 2) && 'mr-3 min-[360px]:mr-7']} style={`--d:${(1.1 + i * 0.15).toFixed(2)}s`}>
                 <button type="button" data-hl class="hl-orb chip-float" aria-expanded="false" aria-label={label} style={`--float-d:${-i * 2}s; --ping-d:${(i * 0.85).toFixed(2)}s`}>
                   <span class="hl-icon" aria-hidden="true"><Icon className="size-4" weight="fill" /></span>
                   <span class="hl-label" aria-hidden="true">{label}</span>
@@ -120,7 +124,7 @@ const highlights = [
         <div class="enter-up mt-[clamp(3.5rem,calc(22svh-4rem),7.5rem)] lg:mt-5" style="--d:0.75s">
           <p class="font-serif text-[0.8rem] font-medium tracking-[0.16em] text-brand-300 uppercase sm:text-sm">{site.brandLine}</p>
           <p class="mt-2.5 max-w-lg text-base leading-relaxed text-pretty text-bone/80 sm:text-[1.0625rem]">
-            <span class="font-semibold text-bone">{site.claim ? `${site.claim}.` : `${site.tagline}.`}</span> HYROX training, a steam bath and a dedicated yoga &amp; meditation
+            <span class="font-semibold text-bone">{`${(site.claim ?? site.tagline).replace(/\.$/, '')}.`}</span> Hyrox and Strength training, a steam bath and a dedicated yoga &amp; meditation
             space, all under one roof.
           </p>
         </div>

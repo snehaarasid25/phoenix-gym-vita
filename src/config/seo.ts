@@ -1,4 +1,4 @@
-import { site } from './site'
+import { cta, site } from './site'
 
 export interface PageMeta {
   path: string
@@ -15,14 +15,13 @@ export interface PageMeta {
 export const pages: Record<'home' | 'about' | 'contact' | 'faq' | 'privacy' | 'terms', PageMeta> = {
   home: {
     path: '/',
-    title: `${site.name} Vita | Premium Gym in Vita, Sangli: HYROX, Steam & Yoga`,
-    description:
-      'Phoenix Gym Vita (est. 2026) is a premium gym in Vita, Maharashtra, with strength training, HYROX training, a steam bath, a meditation & yoga area and family batches. Pre-booking starting soon.',
+    title: `${site.name} Vita | 5,000 sq. ft. Premium Gym: Strength, CrossFit, HYROX & Yoga`,
+    description: `Phoenix Gym Vita (est. 2026) is a 5,000 sq. ft. premium gym in Vita, Maharashtra, with strength training, CrossFit, HYROX, a steam bath, a meditation & yoga area, diet corner and family batches. ${cta.status}.`,
   },
   about: {
     path: '/about',
-    title: `About ${site.name} Vita | Premium Gym in Vita, Sangli`,
-    description: `The story behind ${site.name} Vita (est. ${site.foundingYear}): a premium gym in Vita built on strength, discipline and consistency.`,
+    title: `About ${site.name} Vita | 5,000 sq. ft. Premium Gym in Sangli`,
+    description: `The story behind ${site.name} Vita (est. ${site.foundingYear}): a 5,000 sq. ft. premium gym in Vita built on strength, discipline and consistency.`,
   },
   contact: {
     path: '/contact',
@@ -31,8 +30,8 @@ export const pages: Record<'home' | 'about' | 'contact' | 'faq' | 'privacy' | 't
   },
   faq: {
     path: '/faq',
-    title: `FAQ | ${site.name} Vita: Timings, Membership, HYROX & Steam Bath`,
-    description: `Answers to common questions about ${site.name} Vita: location, facilities, HYROX training, steam bath, yoga, timings, membership and how to join.`,
+    title: `FAQ | ${site.name} Vita: Timings, Membership, CrossFit, HYROX & Steam Bath`,
+    description: `Answers to common questions about ${site.name} Vita: location, facilities, CrossFit, HYROX training, steam bath, yoga, timings, membership and how to join.`,
   },
   privacy: {
     path: '/privacy',
