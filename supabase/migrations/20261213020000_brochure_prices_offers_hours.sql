@@ -23,7 +23,7 @@ on conflict (id) do update set
   visible         = excluded.visible,
   updated_at      = now();
 
--- ── Special offers (brochure "Special Offers — LIMITED") ──────────────────
+-- ── Special offers (brochure "Special Offers: LIMITED") ──────────────────
 -- Stable UUIDs so re-runs don't duplicate; kept active for ~1 year by default,
 -- adjust via /admin → Offers if plans change.
 insert into public.offers (id, title, description, discount_percent, plan_ids, starts_on, ends_on, active) values
@@ -49,8 +49,8 @@ set hours = '[
   { "days": "Yoga batch",            "hours": "7:00 AM – 8:00 AM" },
   { "days": "Meditation batch",      "hours": "8:00 AM – 9:00 AM" },
   { "days": "Women''s special batch","hours": "3:00 PM – 5:00 PM" },
-  { "days": "Steam bath — Men",      "hours": "Wed & Thu · 7–10 AM, 6–9 PM" },
-  { "days": "Steam bath — Women",    "hours": "Saturday · 7–10 AM, 6–9 PM" }
+  { "days": "Steam bath (Men)",      "hours": "Wed & Thu · 7–10 AM, 6–9 PM" },
+  { "days": "Steam bath (Women)",    "hours": "Saturday · 7–10 AM, 6–9 PM" }
 ]'::jsonb,
     launch_status = 'prebooking-open',   -- the site goes live on the day pre-booking opens
     updated_at = now()
