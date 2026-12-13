@@ -1,6 +1,6 @@
 ---
 /** Site footer (static HTML, zero JS). */
-import { ArrowUp, Clock, GithubLogo, FacebookLogo, InstagramLogo, MapPin, Phone, WhatsappLogo, YoutubeLogo } from '@phosphor-icons/react'
+import { ArrowUp, Clock, GithubLogo, FacebookLogo, InstagramLogo, MapPin, Phone, UserCircle, WhatsappLogo, YoutubeLogo } from '@phosphor-icons/react'
 import { navHref, navItems, site } from '../config/site'
 import { whatsappLink } from '../utils/contact'
 import HoursList from './HoursList.astro'
@@ -94,7 +94,18 @@ const rowIcon = 'grid size-9 shrink-0 place-items-center rounded-full bg-brand-5
         {site.contact.phone && (
           <li class="flex gap-3">
             <Phone className="mt-0.5 size-4 shrink-0 text-brand-400" weight="duotone" />
-            <a href={`tel:${site.contact.phone}`} class="hover:text-bone">{site.contact.phoneDisplay ?? site.contact.phone}</a>
+            <span>Phone: <a href={`tel:${site.contact.phone}`} class="whitespace-nowrap hover:text-bone">{site.contact.phoneDisplay ?? site.contact.phone}</a></span>
+          </li>
+        )}
+        {site.contact.owners.length > 0 && (
+          <li class="flex gap-3">
+            <UserCircle className="mt-0.5 size-4 shrink-0 text-brand-400" weight="duotone" />
+            <span>
+              Owner's contact:
+              {site.contact.owners.map((o) => (
+                <span class="block">{o.name}: <a href={`tel:${o.phone}`} class="whitespace-nowrap hover:text-bone">{o.phoneDisplay}</a></span>
+              ))}
+            </span>
           </li>
         )}
         <li class="flex gap-3">

@@ -82,6 +82,11 @@ export const site = {
     whatsapp: '919185013100' as string | null,
     // ⚠️ TODO — email (optional)
     email: null as string | null,
+    // ✅ VERIFIED — the owners' direct numbers (supplied by the gym)
+    owners: [
+      { name: 'Pranav', phone: '+919595623100', phoneDisplay: '+91 95956 23100' },
+      { name: 'Atharv', phone: '+917757846875', phoneDisplay: '+91 77578 46875' },
+    ] as { name: string; phone: string; phoneDisplay: string }[],
   },
 
   social: {

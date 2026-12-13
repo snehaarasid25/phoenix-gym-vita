@@ -1,6 +1,6 @@
 ---
 /** Visit & contact: enquiry form island, quick actions, details, map. */
-import { Clock, InstagramLogo, MapPin, NavigationArrow, Phone, WhatsappLogo } from '@phosphor-icons/react'
+import { Clock, InstagramLogo, MapPin, NavigationArrow, Phone, UserCircle, WhatsappLogo } from '@phosphor-icons/react'
 import { site } from '../config/site'
 import HoursList from '../components/HoursList.astro'
 import ButtonLink from '../components/ButtonLink.astro'
@@ -93,6 +93,17 @@ const cityMapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`${site
                 <span class="block">Reach us on Instagram for now.</span>
               )}
             </ContactDetail>
+            {site.contact.owners.length > 0 && (
+              <ContactDetail term="Owner's contact">
+                <Fragment slot="icon"><UserCircle className="size-5" weight="duotone" /></Fragment>
+                {site.contact.owners.map((o) => (
+                  <span class="block">
+                    <span class="text-bone">{o.name}:</span>{' '}
+                    <a href={`tel:${o.phone}`} class="text-bone underline-offset-4 hover:text-brand-300 hover:underline">{o.phoneDisplay}</a>
+                  </span>
+                ))}
+              </ContactDetail>
+            )}
           </dl>
         </div>
       </div>
