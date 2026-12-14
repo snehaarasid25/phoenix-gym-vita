@@ -90,7 +90,7 @@ type ImageKey = keyof typeof defaultImages
 export const IMAGE_SLOTS: { key: ImageKey; label: string; where: string }[] = [
   { key: 'hero', label: 'Home banner', where: 'Home · top of the page (computers & tablets)' },
   { key: 'heroMobile', label: 'Home banner (phones)', where: 'Home · top of the page on phones. Uses the banner above unless replaced.' },
-  { key: 'aboutPrimary', label: 'About · main photo', where: 'Home “About” teaser and the About page' },
+  { key: 'aboutPrimary', label: 'About · main photo', where: 'About page, main photo' },
   { key: 'aboutSecondary', label: 'About · small photo', where: 'About page, overlapping the main photo' },
   { key: 'strength', label: 'Facility · Strength floor', where: 'Home · Facilities' },
   { key: 'hyrox', label: 'Facility · CrossFit & HYROX', where: 'Home · Facilities' },
