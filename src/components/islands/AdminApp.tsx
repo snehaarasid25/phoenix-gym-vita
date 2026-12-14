@@ -4,6 +4,7 @@ import { ArrowClockwise, CaretDown, Check, DownloadSimple, MagnifyingGlass, Phon
 import { field, openedFromResetLink, supabase } from './admin/client'
 import { EventsEditor, OffersEditor, PlansEditor, ReviewsEditor, RulesEditor, SafetyEditor, SettingsEditor } from './admin/ContentEditors'
 import { PhotosEditor } from './admin/PhotosEditor'
+import { AccountEditor } from './admin/AccountEditor'
 import { cn } from '../../utils/cn'
 import { formatINR } from '../../utils/contact'
 import { site } from '../../config/site'
@@ -18,6 +19,7 @@ const TABS = [
   { id: 'rules', label: 'Rules' },
   { id: 'safety', label: 'Safety' },
   { id: 'settings', label: 'Settings' },
+  { id: 'account', label: 'Account' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
 
@@ -318,6 +320,7 @@ function Dashboard({ email }: { email: string }) {
       {tab === 'rules' && <RulesEditor notify={notify} />}
       {tab === 'safety' && <SafetyEditor notify={notify} />}
       {tab === 'settings' && <SettingsEditor notify={notify} />}
+      {tab === 'account' && <AccountEditor notify={notify} />}
       {toast && (
         <p
           key={toast.n}

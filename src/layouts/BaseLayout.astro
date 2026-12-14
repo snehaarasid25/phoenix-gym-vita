@@ -7,6 +7,7 @@
 import '../styles/index.css'
 import { absoluteUrl, ogImage, type PageMeta } from '../config/seo'
 import { site } from '../config/site'
+import { analyticsEnabled, tracking } from '../config/tracking'
 import { faqSchema, localBusinessSchema, websiteSchema } from '../utils/structuredData'
 import { X } from '@phosphor-icons/react'
 import Footer from '../components/Footer.astro'
@@ -107,6 +108,38 @@ const jsonLd = schemas.length ? JSON.stringify(schemas).replace(/</g, '\\u003c')
     {preloadImage && <link rel="preload" as="image" imagesrcset={preloadImage} imagesizes="100vw" fetchpriority="high" />}
 
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+
+    {tracking.searchConsoleToken && <meta name="google-site-verification" content={tracking.searchConsoleToken} />}
+    {
+      analyticsEnabled && (
+        <>
+          <!-- Google Analytics 4 (config/tracking.ts). Never on /admin. -->
+          <script async src={`https://www.googletagmanager.com/gtag/js?id=${tracking.ga4MeasurementId}`} />
+          <script is:inline define:vars={{ id: tracking.ga4MeasurementId }}>
+            window.dataLayer = window.dataLayer || []
+            window.gtag = function () {
+              window.dataLayer.push(arguments)
+            }
+            window.gtag('js', new Date())
+            window.gtag('config', id)
+            // Calls and WhatsApp taps anywhere on the site (links, sticky bar, footer)
+            document.addEventListener(
+              'click',
+              function (e) {
+                var a = e.target instanceof Element ? e.target.closest('a[href]') : null
+                if (!a) return
+                var href = a.getAttribute('href') || ''
+                var where = a.closest('[data-track-area]')
+                var area = where ? where.getAttribute('data-track-area') : location.pathname
+                if (href.indexOf('tel:') === 0) window.gtag('event', 'phone_click', { link_area: area })
+                else if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) window.gtag('event', 'whatsapp_click', { link_area: area })
+              },
+              { capture: true },
+            )
+          </script>
+        </>
+      )
+    }
   </head>
   <body>
     <a

@@ -5,6 +5,7 @@ import { facilities } from '../../data/facilities'
 import { getEnquiry, setEnquiry, subscribeEnquiry } from '../../utils/enquiry'
 import { primaryEnquiry } from '../../utils/contact'
 import { saveEnquiry } from '../../utils/supabase'
+import { trackEvent } from '../../config/tracking'
 import { Button } from '../ui/Button'
 import { Select, type SelectGroup } from '../ui/Select'
 
@@ -52,6 +53,7 @@ export default function EnquiryForm({ idPrefix = 'enquiry', autoFocus = false }:
     }
     // Fire-and-forget save (keepalive), then open WhatsApp straight away inside the click so it isn't blocked
     void saveEnquiry({ name, phone, interest: interest || null, message: message || null, consent: true })
+    trackEvent('generate_lead', { interest: interest || 'not specified', channel })
 
     const target = primaryEnquiry(text)
     if (target.channel === 'instagram') {

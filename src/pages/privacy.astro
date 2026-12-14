@@ -2,9 +2,10 @@
 import LegalLayout from '../layouts/LegalLayout.astro'
 import { pages } from '../config/seo'
 import { site } from '../config/site'
+import { analyticsEnabled } from '../config/tracking'
 ---
 
-<LegalLayout meta={pages.privacy} title="Privacy Policy" updated="25 November 2026">
+<LegalLayout meta={pages.privacy} title="Privacy Policy" updated="14 December 2026">
   <p>
     This policy explains how {site.legalName} ("we", "us") handles information when you use this website.
   </p>
@@ -42,7 +43,24 @@ import { site } from '../config/site'
     may collect technical data (such as your IP address) under their own privacy policies.
   </p>
   <h2>Analytics</h2>
-  <p>If analytics are added in future, this section will describe what is measured and how to opt out.</p>
+  {
+    analyticsEnabled ? (
+      <>
+        <p>
+          We use Google Analytics to understand how visitors find and use this website, for example which pages are viewed, roughly
+          which city a visit comes from, the type of device, and whether someone sends an enquiry or taps our phone or WhatsApp
+          links. Google Analytics uses cookies for this. We don't send your name, phone number or message to Google.
+        </p>
+        <p>
+          We also use this information to measure our Google advertising. You can block these cookies in your browser settings or
+          with Google's opt-out add-on at{' '}
+          <a class="text-brand-300 underline" href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">tools.google.com/dlpage/gaoptout</a>.
+        </p>
+      </>
+    ) : (
+      <p>This website does not use analytics or advertising cookies.</p>
+    )
+  }
   <h2>Contact</h2>
   <p>
     For any privacy question, call us on{' '}

@@ -50,9 +50,9 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
     </label>
   )
 }
-export function SaveBtn({ onClick, busy, children = 'Save' }: { onClick: () => void; busy?: boolean; children?: React.ReactNode }) {
+export function SaveBtn({ onClick, busy, submit, children = 'Save' }: { onClick: () => void; busy?: boolean; submit?: boolean; children?: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} disabled={busy} className="btn-primary h-11 rounded-full px-6 font-mono text-xs font-semibold tracking-[0.14em] uppercase disabled:opacity-60">
+    <button type={submit ? 'submit' : 'button'} onClick={onClick} disabled={busy} className="btn-primary h-11 rounded-full px-6 font-mono text-xs font-semibold tracking-[0.14em] uppercase disabled:opacity-60">
       {busy ? 'Saving…' : children}
     </button>
   )

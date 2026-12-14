@@ -19,27 +19,27 @@ export const pages: Record<'home' | 'about' | 'contact' | 'faq' | 'privacy' | 't
     description: `Phoenix Gym Vita (est. 2026) is a 5,000 sq. ft. premium gym in Vita, Maharashtra, with strength training, CrossFit, HYROX, a steam bath, a meditation & yoga area, diet corner and family batches. ${cta.status}.`,
   },
   about: {
-    path: '/about',
+    path: '/about/',
     title: `About ${site.name} Vita | 5,000 sq. ft. Premium Gym in Sangli`,
     description: `The story behind ${site.name} Vita (est. ${site.foundingYear}): a 5,000 sq. ft. premium gym in Vita built on strength, discipline and consistency.`,
   },
   contact: {
-    path: '/contact',
+    path: '/contact/',
     title: `Contact & Visit ${site.name} Vita | Nevari Road, Vita`,
     description: `Visit ${site.name} on Nevari Road, Vita, Maharashtra. Send an enquiry on WhatsApp, call us, get directions or follow @${site.social.instagramHandle} on Instagram.`,
   },
   faq: {
-    path: '/faq',
+    path: '/faq/',
     title: `FAQ | ${site.name} Vita: Timings, Membership, CrossFit, HYROX & Steam Bath`,
     description: `Answers to common questions about ${site.name} Vita: location, facilities, CrossFit, HYROX training, steam bath, yoga, timings, membership and how to join.`,
   },
   privacy: {
-    path: '/privacy',
+    path: '/privacy/',
     title: `Privacy Policy | ${site.name} Vita`,
     description: `How ${site.name} Vita handles the information you share through this website.`,
   },
   terms: {
-    path: '/terms',
+    path: '/terms/',
     title: `Terms & Conditions | ${site.name} Vita`,
     description: `Terms and conditions for using the ${site.name} Vita website.`,
   },
